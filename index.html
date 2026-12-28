@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050107">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EDA-GÖZDE">
+<title>EDA-GÖZDE 🌹</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@200;300&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    overflow: hidden;
+    background: radial-gradient(circle at center, #140412 0%, #030104 75%);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    user-select: none;
+  }
+  canvas { display: block; outline: none; }
+
+  #hint {
+    position: fixed;
+    top: calc(28px + env(safe-area-inset-top));
+    width: 100%;
+    text-align: center;
+    color: rgba(235, 175, 208, 0.65);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    pointer-events: none;
+    animation: fadeInDown 2s ease-out forwards;
+  }
+
+  #sub-hint {
+    position: fixed;
+    top: calc(48px + env(safe-area-inset-top));
+    width: 100%;
+    text-align: center;
+    color: rgba(197, 141, 169, 0.35);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    pointer-events: none;
+  }
+
+  #message {
+    position: fixed;
+    bottom: calc(7% + env(safe-area-inset-bottom));
+    width: 100%;
+    text-align: center;
+    color: #ffe0f0;
+    letter-spacing: 10px;
+    font-size: 20px;
+    font-weight: 300;
+    text-shadow: 0 0 20px rgba(255, 77, 166, 0.8), 0 0 40px rgba(255, 22, 133, 0.4);
+    pointer-events: none;
+    animation: pulseGlow 3.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes pulseGlow {
+    from { opacity: 0.75; text-shadow: 0 0 12px rgba(255, 77, 166, 0.5); }
+    to { opacity: 1; text-shadow: 0 0 25px rgba(255, 77, 166, 0.95), 0 0 45px rgba(255, 100, 180, 0.6); }
+  }
+
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div id="hint">yes yes ı luvv you</div>
+<div id="sub-hint">Döndürmek için sürükle · Yakınlaşmak için kaydır</div>
+<div id="message">EDA-GÖZDE</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050107);
+scene.fog = new THREE.FogExp2(0x050107, 0.045);
+
+const camera = new THREE.PerspectiveCamera(
+  38, window.innerWidth / window.innerHeight, 0.1, 100
+);
+camera.position.set(0, 2.4, 8.8);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: "high-performance"
+});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+document.body.appendChild(renderer.domElement);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.55,
+  0.65,
+  0.22
+);
+composer.addPass(bloomPass);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.enablePan = false;
+controls.minDistance = 4;
+controls.maxDistance = 15;
+controls.maxPolarAngle = Math.PI * 0.65;
+controls.target.set(0, 0.35, 0);
+
+scene.add(new THREE.AmbientLight(0xffe6f2, 0.85));
+
+const mainPinkLight = new THREE.PointLight(0xff168c, 85, 18);
+mainPinkLight.position.set(2.5, 4, 3.5);
+scene.add(mainPinkLight);
+
+const rimLight = new THREE.PointLight(0xffb3d9, 55, 18);
+rimLight.position.set(-3.5, 2.5, -3);
+scene.add(rimLight);
+
+const frontSoftLight = new THREE.PointLight(0xffffff, 30, 15);
+frontSoftLight.position.set(-2, 0.5, 5);
+scene.add(frontSoftLight);
+
+function createGlowTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.25, 'rgba(255,180,220,0.8)');
+  grad.addColorStop(0.6, 'rgba(255,60,150,0.2)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(canvas);
+}
+
+const flower = new THREE.Group();
+scene.add(flower);
+
+const pinks = [
+  0xff0f7b, 0xd81b60, 0xff4da6,
+  0xad1457, 0xff70b8, 0xe91e63
+];
+
+function petalMaterial(color) {
+  return new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: 0.38,
+    metalness: 0.08,
+    side: THREE.DoubleSide,
+    emissive: color,
+    emissiveIntensity: 0.22,
+    sheen: 0.8,
+    sheenColor: new THREE.Color(0xffb3d9),
+    sheenRoughness: 0.45,
+    clearcoat: 0.15,
+    clearcoatRoughness: 0.4
+  });
+}
+
+function createPetal(length, width, color, curl = 0.22) {
+  const vertices = [];
+  const indices = [];
+  const segments = 26;
+  const rows = 20;
+
+  for (let j = 0; j <= rows; j++) {
+    const v = j / rows;
+    for (let i = 0; i <= segments; i++) {
+      const u = (i / segments - 0.5) * 2;
+      const shapeProfile = Math.sin(Math.pow(v, 0.75) * Math.PI);
+      const x = u * width * shapeProfile;
+      const z = v * length;
+      const cup = (1 - u * u) * 0.18 * shapeProfile;
+      const tipCurl = Math.pow(v, 2.8) * curl * (1 - 0.35 * u * u);
+      const ruffle = Math.sin(u * Math.PI * 1.5) * 0.025 * v;
+      const y = cup - tipCurl + ruffle;
+      vertices.push(x, y, z);
+    }
+  }
+
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < segments; i++) {
+      const a = j * (segments + 1) + i;
+      const b = a + segments + 1;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return new THREE.Mesh(geometry, petalMaterial(color));
+}
+
+const center = new THREE.Group();
+center.position.y = 1.75;
+flower.add(center);
+
+const layers = [
+  { count: 6,  radius: 0.04, length: 0.72, width: 0.36, tilt: 1.15, curl: 0.08, yOff: 0.04 },
+  { count: 9,  radius: 0.10, length: 0.98, width: 0.48, tilt: 0.88, curl: 0.16, yOff: 0.00 },
+  { count: 12, radius: 0.18, length: 1.22, width: 0.58, tilt: 0.58, curl: 0.25, yOff: -0.05 },
+  { count: 14, radius: 0.27, length: 1.32, width: 0.65, tilt: 0.32, curl: 0.34, yOff: -0.11 },
+  { count: 11, radius: 0.35, length: 1.10, width: 0.58, tilt: 0.12, curl: 0.40, yOff: -0.16 }
+];
+
+layers.forEach((layer, layerIndex) => {
+  for (let i = 0; i < layer.count; i++) {
+    const angle = (i / layer.count) * Math.PI * 2 + layerIndex * 0.45;
+    const petal = createPetal(
+      layer.length,
+      layer.width,
+      pinks[(i + layerIndex * 2) % pinks.length],
+      layer.curl
+    );
+
+    const holder = new THREE.Group();
+    holder.rotation.y = angle;
+    holder.rotation.x = -layer.tilt;
+    holder.position.set(
+      Math.cos(angle) * layer.radius,
+      layer.yOff,
+      Math.sin(angle) * layer.radius
+    );
+
+    holder.add(petal);
+    center.add(holder);
+  }
+});
+
+const core = new THREE.Mesh(
+  new THREE.SphereGeometry(0.19, 24, 24),
+  new THREE.MeshBasicMaterial({ color: 0xff99cc })
+);
+core.position.y = 0.05;
+center.add(core);
+
+const greenMat = new THREE.MeshPhysicalMaterial({
+  color: 0x1a4d33,
+  roughness: 0.55,
+  metalness: 0.05,
+  side: THREE.DoubleSide
+});
+
+for (let i = 0; i < 5; i++) {
+  const angle = (i / 5) * Math.PI * 2;
+  const sepal = createPetal(0.85, 0.22, 0x1a4d33, 0.38);
+  sepal.material = greenMat;
+  const holder = new THREE.Group();
+  holder.rotation.y = angle;
+  holder.rotation.x = 0.35;
+  holder.position.set(Math.cos(angle) * 0.18, -0.22, Math.sin(angle) * 0.18);
+  holder.add(sepal);
+  center.add(holder);
+}
+
+const stemCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0, 1.55, 0),
+  new THREE.Vector3(0.06, 0.5, -0.05),
+  new THREE.Vector3(-0.08, -0.8, 0.04),
+  new THREE.Vector3(0.02, -2.35, 0)
+]);
+const stem = new THREE.Mesh(
+  new THREE.TubeGeometry(stemCurve, 40, 0.052, 12, false),
+  new THREE.MeshPhysicalMaterial({ color: 0x265239, roughness: 0.7 })
+);
+flower.add(stem);
+
+function createLeaf(x, y, z, rotZ, rotY, scale = 1) {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.bezierCurveTo(0.28, 0.22, 0.32, 0.65, 0, 1.0);
+  shape.bezierCurveTo(-0.32, 0.65, -0.28, 0.22, 0, 0);
+
+  const geo = new THREE.ShapeGeometry(shape, 18);
+  const leaf = new THREE.Mesh(geo, greenMat);
+  leaf.position.set(x, y, z);
+  leaf.rotation.set(0.35, rotY, rotZ);
+  leaf.scale.setScalar(scale);
+  flower.add(leaf);
+}
+
+createLeaf(-0.03, 0.05, 0.04, 1.15, -0.35, 0.85);
+createLeaf(0.02, -0.55, 0.02, -1.1, 0.35, 0.95);
+createLeaf(-0.07, -1.2, 0.05, 1.25, -0.2, 0.75);
+
+const silverMat = new THREE.MeshPhysicalMaterial({
+  color: 0xeae6f0,
+  metalness: 0.92,
+  roughness: 0.16,
+  emissive: 0x6b5f73,
+  emissiveIntensity: 0.22,
+  clearcoat: 0.8
+});
+
+function ribbonCurve(points, radius = 0.036) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+  return new THREE.Mesh(new THREE.TubeGeometry(curve, 64, radius, 10, false), silverMat);
+}
+
+flower.add(ribbonCurve([
+  [-0.08, -1.0, 0.08],
+  [-0.68, -0.72, 0.12],
+  [-1.12, -1.0, 0.05],
+  [-0.86, -1.28, 0.08],
+  [-0.1, -1.05, 0.1]
+]));
+flower.add(ribbonCurve([
+  [-0.02, -1.0, 0.08],
+  [0.62, -0.72, 0.12],
+  [1.06, -1.0, 0.05],
+  [0.80, -1.28, 0.08],
+  [0.04, -1.05, 0.1]
+]));
+flower.add(ribbonCurve([
+  [-0.1, -1.05, 0.12],
+  [-0.36, -1.78, 0.22],
+  [-0.58, -2.42, 0.08]
+], 0.03));
+flower.add(ribbonCurve([
+  [0.04, -1.05, 0.12],
+  [0.32, -1.8, 0.2],
+  [0.52, -2.4, 0.06]
+], 0.03));
+
+const knot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 20), silverMat);
+knot.scale.set(1.2, 0.9, 1);
+knot.position.set(-0.04, -1.02, 0.12);
+flower.add(knot);
+
+const fallingPetals = [];
+const miniPetalGeo = createPetal(0.28, 0.14, 0xff4da6, 0.12).geometry;
+
+for (let i = 0; i < 24; i++) {
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: pinks[i % pinks.length],
+    emissive: pinks[i % pinks.length],
+    emissiveIntensity: 0.25,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.85
+  });
+  const mesh = new THREE.Mesh(miniPetalGeo, mat);
+  mesh.position.set(
+    (Math.random() - 0.5) * 7,
+    (Math.random() - 0.2) * 6,
+    (Math.random() - 0.5) * 5
+  );
+  mesh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+  mesh.userData = {
+    speedY: 0.004 + Math.random() * 0.006,
+    rotSpeed: (Math.random() - 0.5) * 0.015,
+    swayOffset: Math.random() * Math.PI * 2,
+    baseX: mesh.position.x
+  };
+  scene.add(mesh);
+  fallingPetals.push(mesh);
+}
+
+const glowTexture = createGlowTexture();
+const particleCount = 1200;
+const positions = new Float32Array(particleCount * 3);
+const particleColors = new Float32Array(particleCount * 3);
+
+for (let i = 0; i < particleCount; i++) {
+  const radius = 1.4 + Math.random() * 4.5;
+  const angle = Math.random() * Math.PI * 2;
+  const height = -2.2 + Math.random() * 6.5;
+
+  positions[i * 3] = Math.cos(angle) * radius;
+  positions[i * 3 + 1] = height;
+  positions[i * 3 + 2] = Math.sin(angle) * radius;
+
+  const mix = Math.random();
+  particleColors[i * 3] = 0.85 + mix * 0.15;
+  particleColors[i * 3 + 1] = 0.25 + mix * 0.5;
+  particleColors[i * 3 + 2] = 0.65 + mix * 0.35;
+}
+
+const particleGeometry = new THREE.BufferGeometry();
+particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+particleGeometry.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
+
+const particles = new THREE.Points(
+  particleGeometry,
+  new THREE.PointsMaterial({
+    size: 0.12,
+    map: glowTexture,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.78,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  })
+);
+scene.add(particles);
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  flower.rotation.y = Math.sin(t * 0.28) * 0.18;
+  flower.rotation.z = Math.sin(t * 0.65) * 0.025;
+  flower.position.y = Math.sin(t * 1.1) * 0.08;
+
+  center.rotation.y = Math.sin(t * 0.35) * 0.07;
+
+  particles.rotation.y = t * 0.03;
+  particles.rotation.x = Math.sin(t * 0.12) * 0.03;
+
+  fallingPetals.forEach(p => {
+    p.position.y -= p.userData.speedY;
+    p.position.x = p.userData.baseX + Math.sin(t * 0.9 + p.userData.swayOffset) * 0.35;
+    p.rotation.x += p.userData.rotSpeed;
+    p.rotation.z += p.userData.rotSpeed * 0.7;
+
+    if (p.position.y < -3.2) {
+      p.position.y = 4.2;
+      p.userData.baseX = (Math.random() - 0.5) * 7;
+    }
+  });
+
+  mainPinkLight.intensity = 82 + Math.sin(t * 2.1) * 16;
+
+  controls.update();
+  composer.render();
+}
+
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+});
+</script>
+</body>
+</html>
